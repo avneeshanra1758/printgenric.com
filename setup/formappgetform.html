@@ -1,0 +1,400 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Printer Setup Wizard</title>
+  <link href="https://fonts.googleapis.com/css?family=Poppins:400,500,600,700" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.5/font/bootstrap-icons.css">
+  <style>
+    :root {
+      --primary: #0d6efd;
+      --text: #202124;
+      --muted: #6b7280;
+      --card: #f7f7f7;
+      --border: #e6e6e6;
+      --danger: #d14343;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .wizard {
+      padding: 12px 10px 0;
+      min-height: 620px;
+    }
+
+    .panel {
+      display: none;
+      text-align: center;
+      animation: fadeIn .25s ease;
+    }
+
+    .panel.active { display: block; }
+
+    .subtitle {
+      color: #4b5563;
+      font-size: 14px;
+      margin: 8px auto 16px;
+      max-width: 330px;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 12px;
+      text-align: left;
+    }
+
+    .caption { margin: 10px 0 0; font-size: 16px; }
+
+    .printer-art {
+      width: min(300px, 90%);
+      margin-top: 16px;
+      opacity: .95;
+    }
+
+    .action-btn {
+      background: var(--primary);
+      border: none;
+      color: #fff;
+      border-radius: 8px;
+      padding: 8px 18px;
+      font-size: 16px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: transform .15s ease, opacity .15s ease;
+    }
+
+    .action-btn:disabled {
+      opacity: .6;
+      cursor: not-allowed;
+      transform: none;
+    }
+
+    .action-btn:hover { transform: translateY(-1px); }
+
+    .small-row {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 12px;
+      margin: 12px 0;
+    }
+
+    .small-row img { width: 86px; }
+
+    .status-text {
+      font-size: 24px;
+      font-weight: 500;
+      color: #2f2f2f;
+      margin: 4px 0;
+    }
+
+    .status-text.error { color: var(--danger); }
+
+    .spinner {
+      width: 22px;
+      height: 22px;
+      border: 3px solid #d6d6d6;
+      border-top-color: #7a7a7a;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+      display: inline-block;
+      margin-right: 8px;
+      vertical-align: middle;
+    }
+
+    .connection-grid {
+      margin-top: 14px;
+      display: grid;
+      gap: 14px;
+      padding: 0 8px;
+    }
+
+    .connection-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 12px;
+      text-align: left;
+      background: #fcfcfc;
+    }
+
+    .connection-label {
+      font-size: 24px;
+      font-weight: 500;
+      margin-bottom: 2px;
+    }
+
+    .connection-sub {
+      color: #475569;
+      font-size: 14px;
+      margin: 0;
+    }
+
+    .mini-btn {
+      padding: 7px 14px;
+      border-radius: 8px;
+      background: var(--primary);
+      border: 0;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .form-card {
+      margin: 8px auto 0;
+      background: var(--card);
+      border: 1px solid #ececec;
+      border-radius: 6px;
+      max-width: 460px;
+      padding: 24px 16px 18px;
+      text-align: left;
+    }
+
+    .form-title {
+      text-align: center;
+      font-size: 22px;
+      margin: 0 0 16px;
+      font-weight: 500;
+    }
+
+    label {
+      font-size: 20px;
+      font-weight: 500;
+      margin-bottom: 8px;
+      display: block;
+    }
+
+    input[type="text"] {
+      width: 100%;
+      border: 1px solid #d8d8d8;
+      border-radius: 4px;
+      padding: 10px 12px;
+      font-size: 16px;
+      outline: none;
+      margin-bottom: 14px;
+      background: #fff;
+    }
+
+    .download-btn {
+      width: 100%;
+      border-radius: 999px;
+      background: var(--primary);
+      border: none;
+      color: #fff;
+      font-weight: 600;
+      padding: 11px 14px;
+      font-size: 15px;
+      cursor: pointer;
+    }
+
+    .error-box {
+      width: min(440px, 98%);
+      margin: 12px auto 0;
+      border: 1px solid #e3e3e3;
+      border-radius: 5px;
+      overflow: hidden;
+      font-size: 14px;
+    }
+
+    .error-row {
+      display: flex;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 8px;
+      border-bottom: 1px solid #ececec;
+    }
+
+    .error-row:last-child { border-bottom: none; }
+
+    .error-row a {
+      color: #2b6cb0;
+      text-decoration: underline;
+      cursor: pointer;
+    }
+
+    .bottom-btns {
+      display: flex;
+      justify-content: center;
+      gap: 14px;
+      margin-top: 16px;
+      flex-wrap: wrap;
+    }
+
+    .secondary-btn {
+      border: none;
+      color: #fff;
+      background: var(--primary);
+      border-radius: 8px;
+      padding: 8px 18px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: translateY(0); } }
+  </style>
+</head>
+<body>
+  <main class="wizard">
+    <section class="panel active" id="panel-start">
+      <button type="button" class="action-btn" id="startWizard">Let's Start <i class="bi bi-arrow-right-circle-fill"></i></button>
+      <p class="caption">Start Printer Setup Wizard</p>
+      <img src="img-1.png" alt="Printer Setup" class="printer-art">
+    </section>
+
+    <section class="panel" id="panel-connection">
+      <p class="subtitle">Select Wi-Fi or USB connection?</p>
+      <div class="small-row">
+        <img src="img-1.png" alt="Connection">
+      </div>
+      <div class="connection-grid">
+        <div class="connection-item">
+          <div>
+            <div class="connection-label">USB:</div>
+            <p class="connection-sub">Connect via USB</p>
+          </div>
+          <button type="button" class="mini-btn connection-start" data-connection="USB">Let's Start <i class="bi bi-arrow-right-circle-fill"></i></button>
+        </div>
+        <div class="connection-item">
+          <div>
+            <div class="connection-label">WIFI:</div>
+            <p class="connection-sub">Connect via Wifi</p>
+          </div>
+          <button type="button" class="mini-btn connection-start" data-connection="WIFI">Let's Start <i class="bi bi-arrow-right-circle-fill"></i></button>
+        </div>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-searching">
+      <p class="subtitle">Verify your printer's Wifi connection for a seamless setup process.</p>
+      <p style="font-size:30px; margin: 8px 0 2px;">Please wait...</p>
+      <div class="small-row">
+        <img src="img-1.png" alt="Searching">
+      </div>
+      <p class="status-text"><span class="spinner"></span>Searching for Wifi Network...</p>
+    </section>
+
+    <section class="panel" id="panel-form">
+      <div class="form-card">
+        <h3 class="form-title">Fill the form and download your printer driver</h3>
+        <form id="driverForm">
+          <label for="modelNumber">Model Number:</label>
+          <input type="text" id="modelNumber" name="modelNumber" autocomplete="off" required>
+          <button type="submit" class="download-btn">Quick Download &amp; Install Drivers! <i class="bi bi-download"></i></button>
+        </form>
+      </div>
+    </section>
+
+    <section class="panel" id="panel-loading-error">
+      <p class="subtitle">Verify your printer's Wifi connection for a seamless setup process.</p>
+      <div class="small-row">
+        <img src="img-1.png" alt="Loading error">
+      </div>
+      <p class="status-text error"><span class="spinner"></span>Loading Error...</p>
+    </section>
+
+    <section class="panel" id="panel-failed">
+      <p class="subtitle">Verify your printer's Wifi connection for a seamless setup process.</p>
+      <div class="small-row">
+        <img src="img-1.png" alt="Connection failed">
+      </div>
+      <p style="font-size:33px; margin: 6px 0 2px;">Wifi connection failed.</p>
+      <div class="error-box">
+        <div class="error-row">Check Wifi on both ends. <a href="#" id="retryLink">Retry</a></div>
+        <div class="error-row">Check Wifi drivers. <a href="#" id="driversLink">Check Drivers</a></div>
+      </div>
+      <div class="bottom-btns">
+        <button type="button" class="secondary-btn" id="fixIssueBtn">Fix Issue</button>
+        <button type="button" class="secondary-btn" id="assistBtn">Need Assistance?</button>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    (function () {
+      const panels = {
+        start: document.getElementById("panel-start"),
+        connection: document.getElementById("panel-connection"),
+        searching: document.getElementById("panel-searching"),
+        form: document.getElementById("panel-form"),
+        loadingError: document.getElementById("panel-loading-error"),
+        failed: document.getElementById("panel-failed")
+      };
+
+      let selectedConnection = "WIFI";
+
+      function showPanel(name) {
+        Object.keys(panels).forEach(function (key) {
+          panels[key].classList.toggle("active", key === name);
+        });
+      }
+
+      function runSearchFlow() {
+        showPanel("searching");
+        window.setTimeout(function () {
+          showPanel("form");
+        }, 2800);
+      }
+
+      document.getElementById("startWizard").addEventListener("click", function () {
+        showPanel("connection");
+      });
+
+      document.querySelectorAll(".connection-start").forEach(function (btn) {
+        btn.addEventListener("click", function () {
+          selectedConnection = btn.getAttribute("data-connection") || "WIFI";
+          runSearchFlow();
+        });
+      });
+
+      document.getElementById("driverForm").addEventListener("submit", function (event) {
+        event.preventDefault();
+        const modelInput = document.getElementById("modelNumber");
+        if (!modelInput.value.trim()) {
+          modelInput.focus();
+          return;
+        }
+        showPanel("loadingError");
+        window.setTimeout(function () {
+          showPanel("failed");
+        }, selectedConnection === "USB" ? 1900 : 2300);
+      });
+
+      document.getElementById("retryLink").addEventListener("click", function (event) {
+        event.preventDefault();
+        runSearchFlow();
+      });
+
+      document.getElementById("driversLink").addEventListener("click", function (event) {
+        event.preventDefault();
+        showPanel("form");
+      });
+
+      document.getElementById("fixIssueBtn").addEventListener("click", function () {
+        runSearchFlow();
+      });
+
+      document.getElementById("assistBtn").addEventListener("click", function () {
+        if (window.parent && window.parent.Tawk_API && typeof window.parent.Tawk_API.maximize === "function") {
+          window.parent.Tawk_API.maximize();
+          return;
+        }
+        if (window.parent && window.parent.LC_API && typeof window.parent.LC_API.open_chat_window === "function") {
+          window.parent.LC_API.open_chat_window();
+          return;
+        }
+        window.alert("Our support team is available. Please use Live Chat for assistance.");
+      });
+    })();
+  </script>
+  <script src="js/free-live-chat.js"></script>
+</body>
+</html>
